@@ -1,0 +1,157 @@
+<div class="studio-shell">
+  <header class="studio-header">
+    <div>
+      <h1>ChromaWCAG Studio</h1>
+      <p class="subtitle">Paletas armónicas, contraste WCAG 2.1 y exportación CSS/JSON · Pulsa <kbd>Espacio</kbd> para regenerar</p>
+    </div>
+
+    <div class="header-actions">
+      <div class="mode-switch">
+        <button type="button" [class.active]="themeMode === 'dark'" (click)="setMode('dark')">Modo oscuro</button>
+        <button type="button" [class.active]="themeMode === 'light'" (click)="setMode('light')">Modo claro</button>
+      </div>
+      <button type="button" class="btn-primary" (click)="regeneratePalette()">Regenerar libres</button>
+    </div>
+  </header>
+
+  <!-- Swatches bloqueables -->
+  <section class="swatches-grid">
+    @for (swatch of swatches; track swatch.id) {
+      <article class="swatch-card" [class.locked]="swatch.locked">
+        <div class="swatch-color" [style.background]="swatch.hex">
+          <button
+            type="button"
+            class="lock-btn"
+            (click)="toggleLock(swatch.id)"
+            [attr.aria-pressed]="swatch.locked"
+          >
+            {{ swatch.locked ? '🔒 Bloqueado' : '🔓 Libre' }}
+          </button>
+        </div>
+
+        <div class="swatch-meta">
+          <span class="swatch-role">{{ swatch.role }}</span>
+          <div class="swatch-inputs">
+            <input
+              type="color"
+              class="color-picker"
+              [value]="swatch.hex"
+              (input)="updateHex(swatch.id, $any($event.target).value)"
+            />
+            <input
+              type="text"
+              class="hex-input"
+              [value]="swatch.hex"
+              (change)="updateHex(swatch.id, $any($event.target).value)"
+              maxlength="7"
+            />
+          </div>
+        </div>
+      </article>
+    }
+  </section>
+
+  <!-- Matriz de contraste WCAG -->
+  <section class="contrast-strip">
+    <div class="contrast-card">
+      <span class="muted small">Texto sobre Fondo</span>
+      <strong>{{ textOnBgContrast.ratio }}:1</strong>
+      <span class="wcag-badge" [attr.data-level]="textOnBgContrast.normalLevel">
+        {{ textOnBgContrast.normalLevel }}
+      </span>
+    </div>
+
+    <div class="contrast-card">
+      <span class="muted small">Texto sobre Superficie</span>
+      <strong>{{ textOnSurfaceContrast.ratio }}:1</strong>
+      <span class="wcag-badge" [attr.data-level]="textOnSurfaceContrast.normalLevel">
+        {{ textOnSurfaceContrast.normalLevel }}
+      </span>
+    </div>
+
+    <div class="contrast-card">
+      <span class="muted small">Botón Primario (tinta auto)</span>
+      <strong>{{ primaryButtonContrast.ratio }}:1</strong>
+      <span class="wcag-badge" [attr.data-level]="primaryButtonContrast.normalLevel">
+        {{ primaryButtonContrast.normalLevel }}
+      </span>
+    </div>
+  </section>
+
+  <!-- Layout: Vista previa real + Exportación -->
+  <div class="studio-layout">
+    <section
+      class="preview-stage"
+      [style.background]="bgHex"
+      [style.color]="textHex"
+    >
+      <nav class="preview-navbar" [style.background]="surfaceHex" [style.borderColor]="primaryHex + '55'">
+        <div class="brand-dot">
+          <span class="dot" [style.background]="accentHex"></span>
+          <strong>UI Preview</strong>
+        </div>
+        <div class="nav-links">
+          <span>Componentes</span>
+          <span>Tokens</span>
+          <button
+            type="button"
+            class="preview-btn-sm"
+            [style.background]="primaryHex"
+            [style.color]="primaryButtonInk"
+          >
+            Acción
+          </button>
+        </div>
+      </nav>
+
+      <div class="preview-card" [style.background]="surfaceHex">
+        <span class="preview-pill" [style.background]="accentHex + '26'" [style.color]="accentHex">
+          WCAG {{ textOnSurfaceContrast.normalLevel }}
+        </span>
+        <h3>Tarjeta de ejemplo</h3>
+        <p>
+          Así se comporta la jerarquía tipográfica y el contraste real entre fondo, superficie y botones
+          antes de llevar estos tokens a producción.
+        </p>
+        <div class="preview-actions">
+          <button
+            type="button"
+            class="preview-btn"
+            [style.background]="primaryHex"
+            [style.color]="primaryButtonInk"
+          >
+            Botón primario
+          </button>
+          <button
+            type="button"
+            class="preview-btn"
+            [style.background]="accentHex"
+            [style.color]="accentButtonInk"
+          >
+            Botón acento
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="export-panel">
+      <div class="export-header">
+        <h3>Exportar tokens</h3>
+        <div class="mode-switch">
+          <button type="button" [class.active]="exportFormat === 'css'" (click)="exportFormat = 'css'">CSS</button>
+          <button type="button" [class.active]="exportFormat === 'json'" (click)="exportFormat = 'json'">JSON</button>
+        </div>
+      </div>
+
+      <pre class="code-box"><code>{{ exportedCode }}</code></pre>
+
+      <button type="button" class="btn-primary w-full" (click)="copyExport()">
+        Copiar {{ exportFormat.toUpperCase() }}
+      </button>
+
+      @if (copiedMessage) {
+        <p class="copied-msg">{{ copiedMessage }}</p>
+      }
+    </aside>
+  </div>
+</div>
